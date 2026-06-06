@@ -1,0 +1,50 @@
+==============================================================================
+QUERY: Plan 4 nights in Tokyo on a $1000 budget and confirm the lodging+food fits.
+==============================================================================
+
+PLAN — graph emitted by the Planner (3 nodes):
+  ft             facts       deps=[-]  critic=-
+  budget         coder       deps=[ft]  critic=budget_fit
+  reply          formatter   deps=[budget]  critic=-
+  topological layers: {ft}  ->  {budget}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [single]       wall=205.36ms
+       - ft           wall=205.05ms
+  wave 1  [single]       wall=292.97ms
+       - budget       wall=292.62ms
+  wave 2  [single]       wall=255.5ms
+       - reply        wall=255.11ms
+
+CRITIC (spliced between flagged producer and successor):
+  budget       property=budget_fit  PASS ✓
+       total 720.0 within budget 1000.0; sum consistent
+       evidence: {"recomputed_sum": 720.0, "claimed_total": 720.0, "budget": 1000.0}
+
+RECOVERY: none
+
+CODER PROGRAMS (emitted Python, run in the SandboxExecutor):
+  [budget]
+    | import json
+    | items = INPUTS["items"]
+    | budget = INPUTS["budget"]
+    | line_items = [{"label": it["label"], "cost": round(it["daily"] * it["nights"], 2)}
+    |               for it in items]
+    | total = round(sum(li["cost"] for li in line_items), 2)
+    | result = {"line_items": line_items, "total": total, "budget": budget,
+    |           "currency": INPUTS.get("currency", "USD")}
+    | print(json.dumps(result))
+    stdout: {"line_items": [{"label": "Tokyo lodging+food (4n)", "cost": 720}], "total": 720, "budget": 1000, "currency": "USD"}
+
+NODE OUTPUTS:
+  ft               [ok] {"topic": "Tokyo", "currency": "JPY", "summary": "Dense, ultra-efficient transit and world-class food.", "climate": "Humid subtropical; hot, wet summers.", "est_daily_cost_usd": 180}
+  budget           [ok] {"line_items": [{"label": "Tokyo lodging+food (4n)", "cost": 720}], "total": 720, "budget": 1000, "currency": "USD"}
+  budget__critic   [ok] {"passed": true, "property": "budget_fit", "kind": "ok", "detail": "total 720.0 within budget 1000.0; sum consistent", "evidence": {"recomputed_sum": 720.0, "claimed_total": 720.0, "budget": 1000.0}}
+  reply            [ok] {"answer": "Here's the cost breakdown:\n\u2022 Tokyo lodging+food (4n): $720\nTotal $720 vs budget $1000 \u2014 fits \u2713."}
+
+FINAL ANSWER:
+Here's the cost breakdown:
+• Tokyo lodging+food (4n): $720
+Total $720 vs budget $1000 — fits ✓.
+
+BOUNDS: iterations=4 (<= 4 ✓)   wall=779.1ms (<= 2500 ✓)   status=ok (== ok ✓)

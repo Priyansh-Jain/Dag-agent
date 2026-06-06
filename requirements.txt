@@ -1,0 +1,6 @@
+# dagent runs on the Python standard library + two small packages.
+# In this repo they are already provided by the parent uv environment, so
+# `uv run python ...` from the repo root needs no install. To run standalone:
+#   python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+pydantic>=2.0
+PyYAML>=6.0

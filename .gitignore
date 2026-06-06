@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+.uv/
+uv.lock
+
+# macOS
+.DS_Store
+
+# NOTE: logs/ is intentionally tracked — those transcripts/traces are the
+# committed proof artifacts the README links to.

@@ -1,0 +1,28 @@
+==============================================================================
+QUERY: Translate these phrases into French: 'Where is the train station?', 'Thank you', and 'One coffee, please'.
+==============================================================================
+
+PLAN — graph emitted by the Planner (2 nodes):
+  tr             translator  deps=[-]  critic=-
+  reply          formatter   deps=[tr]  critic=-
+  topological layers: {tr}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [single]       wall=252.59ms
+       - tr           wall=252.26ms
+  wave 1  [single]       wall=252.43ms
+       - reply        wall=252.06ms
+
+RECOVERY: none
+
+NODE OUTPUTS:
+  tr               [ok] {"target_language": "French", "translations": [{"source": "Where is the train station?", "translation": "O\u00f9 est la gare ?"}, {"source": "Thank you", "translation": "Merci"}, {"source": "One coffee, please", "translation": "Un caf\u00e9…
+  reply            [ok] {"answer": "Here are your phrases in French:\n\u2022 Where is the train station? \u2192 O\u00f9 est la gare ?\n\u2022 Thank you \u2192 Merci\n\u2022 One coffee, please \u2192 Un caf\u00e9, s'il vous pla\u00eet"}
+
+FINAL ANSWER:
+Here are your phrases in French:
+• Where is the train station? → Où est la gare ?
+• Thank you → Merci
+• One coffee, please → Un café, s'il vous plaît
+
+BOUNDS: iterations=2 (<= 2 ✓)   wall=505.13ms (<= 2000 ✓)   status=ok (== ok ✓)

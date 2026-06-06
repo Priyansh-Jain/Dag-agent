@@ -1,0 +1,58 @@
+==============================================================================
+QUERY: Plan a 3-stop trip: 4 nights in Tokyo, 3 nights in Lisbon, 3 nights in Reykjavik. My total budget is $2000. Give me the cost breakdown and confirm it fits.
+==============================================================================
+
+PLAN — graph emitted by the Planner (5 nodes):
+  ft             facts       deps=[-]  critic=-
+  fl             facts       deps=[-]  critic=-
+  fr             facts       deps=[-]  critic=-
+  budget         coder       deps=[ft,fl,fr]  critic=budget_fit
+  reply          formatter   deps=[budget]  critic=-
+  topological layers: {fl, fr, ft}  ->  {budget}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [parallel x3]  wall=605.45ms   (max branch=605.06ms, sum=1212.25ms)  max<sum ✓
+       - ft           wall=202.13ms
+       - fl           wall=405.06ms
+       - fr           wall=605.06ms
+  wave 1  [single]       wall=310.73ms
+       - budget       wall=310.5ms
+  wave 2  [single]       wall=254.45ms
+       - reply        wall=254.12ms
+
+CRITIC (spliced between flagged producer and successor):
+  budget       property=budget_fit  PASS ✓
+       total 1530.0 within budget 2000.0; sum consistent
+       evidence: {"recomputed_sum": 1530.0, "claimed_total": 1530.0, "budget": 2000.0}
+
+RECOVERY: none
+
+CODER PROGRAMS (emitted Python, run in the SandboxExecutor):
+  [budget]
+    | import json
+    | items = INPUTS["items"]
+    | budget = INPUTS["budget"]
+    | line_items = [{"label": it["label"], "cost": round(it["daily"] * it["nights"], 2)}
+    |               for it in items]
+    | total = round(sum(li["cost"] for li in line_items), 2)
+    | result = {"line_items": line_items, "total": total, "budget": budget,
+    |           "currency": INPUTS.get("currency", "USD")}
+    | print(json.dumps(result))
+    stdout: {"line_items": [{"label": "Tokyo (4n)", "cost": 720}, {"label": "Lisbon (3n)", "cost": 330}, {"label": "Reykjavik (3n)", "cost": 480}], "total": 1530, "budget": 2000, "currency": "USD"}
+
+NODE OUTPUTS:
+  ft               [ok] {"topic": "Tokyo", "currency": "JPY", "summary": "Dense, ultra-efficient transit and world-class food.", "climate": "Humid subtropical; hot, wet summers.", "est_daily_cost_usd": 180}
+  fl               [ok] {"topic": "Lisbon", "currency": "EUR", "summary": "Walkable, sunny, affordable Atlantic capital.", "climate": "Mediterranean; mild and dry.", "est_daily_cost_usd": 110}
+  fr               [ok] {"topic": "Reykjavik", "currency": "ISK", "summary": "Compact Nordic capital; gateway to volcanic nature.", "climate": "Subpolar oceanic; cool and windy.", "est_daily_cost_usd": 160}
+  budget           [ok] {"line_items": [{"label": "Tokyo (4n)", "cost": 720}, {"label": "Lisbon (3n)", "cost": 330}, {"label": "Reykjavik (3n)", "cost": 480}], "total": 1530, "budget": 2000, "currency": "USD"}
+  budget__critic   [ok] {"passed": true, "property": "budget_fit", "kind": "ok", "detail": "total 1530.0 within budget 2000.0; sum consistent", "evidence": {"recomputed_sum": 1530.0, "claimed_total": 1530.0, "budget": 2000.0}}
+  reply            [ok] {"answer": "Here's the cost breakdown:\n\u2022 Tokyo (4n): $720\n\u2022 Lisbon (3n): $330\n\u2022 Reykjavik (3n): $480\nTotal $1530 vs budget $2000 \u2014 fits \u2713."}
+
+FINAL ANSWER:
+Here's the cost breakdown:
+• Tokyo (4n): $720
+• Lisbon (3n): $330
+• Reykjavik (3n): $480
+Total $1530 vs budget $2000 — fits ✓.
+
+BOUNDS: iterations=6 (<= 6 ✓)   wall=1199.58ms (<= 3500 ✓)   status=ok (== ok ✓)

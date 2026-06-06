@@ -1,0 +1,21 @@
+==============================================================================
+QUERY: Hello!
+==============================================================================
+
+PLAN — graph emitted by the Planner (1 nodes):
+  reply          formatter   deps=[-]  critic=-
+  topological layers: {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [single]       wall=261.6ms
+       - reply        wall=256.29ms
+
+RECOVERY: none
+
+NODE OUTPUTS:
+  reply            [ok] {"answer": "Hello! I'm a DAG-based travel agent. Ask me to compare destinations, budget a multi-stop trip, translate travel phrases, or compute a flight's distance and time."}
+
+FINAL ANSWER:
+Hello! I'm a DAG-based travel agent. Ask me to compare destinations, budget a multi-stop trip, translate travel phrases, or compute a flight's distance and time.
+
+BOUNDS: iterations=1 (<= 1 ✓)   wall=261.74ms (<= 1500 ✓)   status=ok (== ok ✓)

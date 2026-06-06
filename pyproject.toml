@@ -1,0 +1,16 @@
+[project]
+name = "dag-agent"
+version = "1.0.0"
+description = "A DAG-based agent: a Planner emits a typed graph, an Executor runs it with parallel fan-out, a Critic gates flagged producers, and a unit-tested recovery classifier drives Planner recovery. Skills are data (YAML + prompt)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.0",
+    "PyYAML>=6.0",
+]
+
+# Not an installable library — it's an application run from this directory.
+# uv just manages the virtualenv + dependencies; scripts add the repo root to
+# sys.path themselves, and `python -m dagent` works from the repo root.
+[tool.uv]
+package = false

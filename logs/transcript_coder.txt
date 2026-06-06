@@ -1,0 +1,43 @@
+==============================================================================
+QUERY: I'm flying JFK to LHR. What's the great-circle distance in km, and at 900 km/h cruise plus 30 minutes taxi and climb, how long is the flight?
+==============================================================================
+
+PLAN — graph emitted by the Planner (2 nodes):
+  calc           coder       deps=[-]  critic=-
+  reply          formatter   deps=[calc]  critic=-
+  topological layers: {calc}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [single]       wall=297.05ms
+       - calc         wall=296.31ms
+  wave 1  [single]       wall=254.3ms
+       - reply        wall=253.99ms
+
+RECOVERY: none
+
+CODER PROGRAMS (emitted Python, run in the SandboxExecutor):
+  [calc]
+    | import json, math
+    | R = 6371.0
+    | lat1, lon1 = math.radians(INPUTS["lat1"]), math.radians(INPUTS["lon1"])
+    | lat2, lon2 = math.radians(INPUTS["lat2"]), math.radians(INPUTS["lon2"])
+    | dlat, dlon = lat2 - lat1, lon2 - lon1
+    | a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    | c = 2 * math.asin(math.sqrt(a))
+    | distance_km = round(R * c, 1)
+    | flight_min = round(distance_km / INPUTS["cruise_kmh"] * 60 + INPUTS["taxi_min"])
+    | result = {"origin": INPUTS.get("origin"), "dest": INPUTS.get("dest"),
+    |           "distance_km": distance_km, "cruise_kmh": INPUTS["cruise_kmh"],
+    |           "taxi_min": INPUTS["taxi_min"], "flight_time_min": flight_min,
+    |           "flight_time_hm": f"{flight_min // 60}h {flight_min % 60}m"}
+    | print(json.dumps(result))
+    stdout: {"origin": "JFK", "dest": "LHR", "distance_km": 5540.0, "cruise_kmh": 900, "taxi_min": 30, "flight_time_min": 399, "flight_time_hm": "6h 39m"}
+
+NODE OUTPUTS:
+  calc             [ok] {"origin": "JFK", "dest": "LHR", "distance_km": 5540.0, "cruise_kmh": 900, "taxi_min": 30, "flight_time_min": 399, "flight_time_hm": "6h 39m"}
+  reply            [ok] {"answer": "JFK\u2192LHR is about 5540.0 km (great-circle). At 900 km/h cruise plus 30 min taxi/climb, the flight runs roughly 6h 39m (399 min)."}
+
+FINAL ANSWER:
+JFK→LHR is about 5540.0 km (great-circle). At 900 km/h cruise plus 30 min taxi/climb, the flight runs roughly 6h 39m (399 min).
+
+BOUNDS: iterations=2 (<= 2 ✓)   wall=551.56ms (<= 2500 ✓)   status=ok (== ok ✓)

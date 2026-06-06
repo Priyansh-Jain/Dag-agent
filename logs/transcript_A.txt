@@ -1,0 +1,25 @@
+==============================================================================
+QUERY: What's the local currency in Lisbon?
+==============================================================================
+
+PLAN — graph emitted by the Planner (2 nodes):
+  fl             facts       deps=[-]  critic=-
+  reply          formatter   deps=[fl]  critic=-
+  topological layers: {fl}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [single]       wall=406.35ms
+       - fl           wall=405.09ms
+  wave 1  [single]       wall=405.28ms
+       - reply        wall=405.06ms
+
+RECOVERY: none
+
+NODE OUTPUTS:
+  fl               [ok] {"topic": "Lisbon", "currency": "EUR", "summary": "Walkable, sunny, affordable Atlantic capital.", "climate": "Mediterranean; mild and dry.", "est_daily_cost_usd": 110}
+  reply            [ok] {"answer": "Lisbon's local currency is the EUR."}
+
+FINAL ANSWER:
+Lisbon's local currency is the EUR.
+
+BOUNDS: iterations=2 (<= 2 ✓)   wall=811.7ms (<= 1500 ✓)   status=ok (== ok ✓)

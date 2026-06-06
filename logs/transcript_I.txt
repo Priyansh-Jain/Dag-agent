@@ -1,0 +1,40 @@
+==============================================================================
+QUERY: I'll be in Tokyo for 4 nights — at the typical daily cost, what would I spend in total?
+==============================================================================
+
+PLAN — graph emitted by the Planner (3 nodes):
+  ft             facts       deps=[-]  critic=-
+  calc           coder       deps=[ft]  critic=-
+  reply          formatter   deps=[calc]  critic=-
+  topological layers: {ft}  ->  {calc}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [single]       wall=205.38ms
+       - ft           wall=205.06ms
+  wave 1  [single]       wall=294.93ms
+       - calc         wall=294.63ms
+  wave 2  [single]       wall=204.17ms
+       - reply        wall=203.45ms
+
+RECOVERY: none
+
+CODER PROGRAMS (emitted Python, run in the SandboxExecutor):
+  [calc]
+    | import json
+    | daily = INPUTS["daily_cost"]
+    | nights = INPUTS["nights"]
+    | total = round(daily * nights, 2)
+    | result = {"daily_cost": daily, "nights": nights, "total": total,
+    |           "currency": INPUTS.get("currency", "USD")}
+    | print(json.dumps(result))
+    stdout: {"daily_cost": 180, "nights": 4, "total": 720, "currency": "JPY"}
+
+NODE OUTPUTS:
+  ft               [ok] {"topic": "Tokyo", "currency": "JPY", "summary": "Dense, ultra-efficient transit and world-class food.", "climate": "Humid subtropical; hot, wet summers.", "est_daily_cost_usd": 180}
+  calc             [ok] {"daily_cost": 180, "nights": 4, "total": 720, "currency": "JPY"}
+  reply            [ok] {"answer": "At Tokyo's typical ~$180/night, 4 nights comes to $720 JPY (lodging + food estimate)."}
+
+FINAL ANSWER:
+At Tokyo's typical ~$180/night, 4 nights comes to $720 JPY (lodging + food estimate).
+
+BOUNDS: iterations=3 (<= 3 ✓)   wall=704.64ms (<= 2500 ✓)   status=ok (== ok ✓)

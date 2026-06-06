@@ -1,0 +1,30 @@
+==============================================================================
+QUERY: Give me a one-line take on both Tokyo and Lisbon.
+==============================================================================
+
+PLAN — graph emitted by the Planner (3 nodes):
+  ft             facts       deps=[-]  critic=-
+  fl             facts       deps=[-]  critic=-
+  reply          formatter   deps=[ft,fl]  critic=-
+  topological layers: {fl, ft}  ->  {reply}
+
+EXECUTION (gateway source: mock):
+  wave 0  [parallel x2]  wall=403.57ms   (max branch=403.16ms, sum=608.28ms)  max<sum ✓
+       - ft           wall=205.12ms
+       - fl           wall=403.16ms
+  wave 1  [single]       wall=254.8ms
+       - reply        wall=254.02ms
+
+RECOVERY: none
+
+NODE OUTPUTS:
+  ft               [ok] {"topic": "Tokyo", "currency": "JPY", "summary": "Dense, ultra-efficient transit and world-class food.", "climate": "Humid subtropical; hot, wet summers.", "est_daily_cost_usd": 180}
+  fl               [ok] {"topic": "Lisbon", "currency": "EUR", "summary": "Walkable, sunny, affordable Atlantic capital.", "climate": "Mediterranean; mild and dry.", "est_daily_cost_usd": 110}
+  reply            [ok] {"answer": "Here's a one-line take on each:\n\u2022 Tokyo: Dense, ultra-efficient transit and world-class food. (JPY, ~$180/day)\n\u2022 Lisbon: Walkable, sunny, affordable Atlantic capital. (EUR, ~$110/day)"}
+
+FINAL ANSWER:
+Here's a one-line take on each:
+• Tokyo: Dense, ultra-efficient transit and world-class food. (JPY, ~$180/day)
+• Lisbon: Walkable, sunny, affordable Atlantic capital. (EUR, ~$110/day)
+
+BOUNDS: iterations=3 (<= 3 ✓)   wall=658.63ms (<= 2000 ✓)   status=ok (== ok ✓)

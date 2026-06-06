@@ -1,0 +1,70 @@
+# ─────────────────────────────────────────────────────────────────────────
+# dagent skill catalogue
+#
+# A skill is ONE entry here plus the prompt file it points at. The Planner
+# reads only the `name` + `description` of each non-meta skill (see
+# Catalogue.planner_card) to decide which to schedule. The Executor dispatches
+# purely on `kind`, so adding a skill of an existing kind needs no code change.
+#
+# `kind` is one of the four generic mechanisms in dagent/skills.py:KNOWN_KINDS:
+#   meta   — the Planner (emits the graph; never scheduled as a node)
+#   llm    — a model call: prompt + inputs -> text/JSON
+#   coder  — a model call that emits Python, run by the SandboxExecutor
+#   critic — a verification mechanism the Executor splices after a flagged node
+# ─────────────────────────────────────────────────────────────────────────
+skills:
+  - name: planner
+    kind: meta
+    prompt: prompts/planner.md
+    description: >
+      Reads the user query and the skill menu and emits a typed DAG of skill
+      nodes (the graph the Executor runs). Also produces corrective subgraphs
+      during recovery.
+
+  - name: facts
+    kind: llm
+    prompt: prompts/facts.md
+    description: >
+      Look up factual notes about one destination/topic (climate, currency,
+      transit, attractions). One destination per node — emit several in
+      parallel to compare destinations.
+
+  - name: coder
+    kind: coder
+    prompt: prompts/coder.md
+    description: >
+      Use for anything requiring exact computation (sums, budgets, distances,
+      durations, unit math). Emits a self-contained Python program that the
+      SandboxExecutor runs; the program prints one JSON object as its result.
+
+  - name: critic
+    kind: critic
+    prompt: prompts/critic.md
+    description: >
+      Verify a checkable property of an upstream node's output (e.g. that a
+      budget total equals the sum of its line items and is within the stated
+      limit). Returns a pass/fail verdict the Executor uses to gate the graph.
+
+  - name: formatter
+    kind: llm
+    prompt: prompts/formatter.md
+    description: >
+      Compose the final natural-language answer for the user from upstream
+      node outputs. Terminal skill — produces prose, computes nothing.
+
+  # ── Added for assignment Part 5 (new skill, no Executor change) ──────────
+  # `translator` is kind: llm, the same mechanism `facts`/`formatter` use, so
+  # the Executor required zero modification — this entry + its prompt file are
+  # the entire change. See README §5.
+  - name: translator
+    kind: llm
+    prompt: prompts/translator.md
+    description: >
+      Translate short user-facing phrases (greetings, directions, menu words)
+      into a requested target language. Returns the translations as JSON.
+
+limits:
+  max_nodes: 24          # convergence cap: a graph (incl. recovery) may not exceed this
+  max_recoveries: 2      # how many Critic-triggered recoveries the Executor will splice
+  sim_latency_s: 0.25    # simulated per-model-call latency (mock only) — gives the
+                         # parallel-fan-out proof real wall-clock to measure

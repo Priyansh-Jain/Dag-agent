@@ -1,0 +1,20 @@
+{
+  "_comment": "Iteration + wall-clock bounds named alongside each query. 'iterations' = total executed nodes recorded by the Executor, including spliced Critic and recovery nodes. Wall bounds carry headroom for subprocess (SandboxExecutor) spawn variance.",
+  "base_queries": ["hello", "A", "I", "J", "K"],
+  "queries": {
+    "hello":       {"file": "queries/hello.txt",       "iterations_max": 1,  "wall_ms_max": 1500, "expect_status": "ok"},
+    "A":           {"file": "queries/A.txt",            "iterations_max": 2,  "wall_ms_max": 1500, "expect_status": "ok"},
+    "I":           {"file": "queries/I.txt",            "iterations_max": 3,  "wall_ms_max": 2500, "expect_status": "ok"},
+    "J":           {"file": "queries/J.txt",            "iterations_max": 3,  "wall_ms_max": 2000, "expect_status": "ok"},
+    "K":           {"file": "queries/K.txt",            "iterations_max": 4,  "wall_ms_max": 2500, "expect_status": "ok", "expect_critic": "pass"},
+
+    "parallel":    {"file": "queries/parallel.txt",     "iterations_max": 4,  "wall_ms_max": 2500, "expect_status": "ok", "assert_parallel": {"min_branches": 3}},
+
+    "critic_pass": {"file": "queries/critic_pass.txt",  "iterations_max": 6,  "wall_ms_max": 3500, "expect_status": "ok", "expect_critic": "pass", "expect_recovery": false},
+    "critic_fail": {"file": "queries/critic_fail.txt",  "iterations_max": 10, "wall_ms_max": 4500, "expect_status": "ok", "expect_critic": "fail", "expect_recovery": true},
+
+    "coder":       {"file": "queries/coder.txt",        "iterations_max": 2,  "wall_ms_max": 2500, "expect_status": "ok", "expect_coder": true},
+
+    "translate":   {"file": "queries/translate.txt",    "iterations_max": 2,  "wall_ms_max": 2000, "expect_status": "ok", "expect_skill": "translator"}
+  }
+}
